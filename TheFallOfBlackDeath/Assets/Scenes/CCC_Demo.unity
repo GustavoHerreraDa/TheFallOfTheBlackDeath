@@ -2382,7 +2382,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::QTEParryManager
   qteContainer: {fileID: 1072781380}
   ringImage: {fileID: 329175955}
+  allowMouseInput: 1
+  parryKey: 32
   perfectWindowDuration: 1.5
+  guardDamageMultiplier: 0.5
   perfectColor: {r: 1, g: 0.85, b: 0, a: 1}
   progressionGradient:
     serializedVersion: 2
@@ -2414,6 +2417,9 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
+  parryHitStopDuration: 0.1
+  parryShakeForce: 1.4
+  guardShakeForce: 0.5
 --- !u!114 &1472180573 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7617127442338973734, guid: 98fa51a319bc2dd4c815879e2faf497f, type: 3}
@@ -4284,15 +4290,15 @@ PrefabInstance:
       objectReference: {fileID: 1230804152}
     - target: {fileID: 2043745297321473010, guid: 816ab51c668a0984090343bb717271c4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14.58
+      value: 14.77
       objectReference: {fileID: 0}
     - target: {fileID: 2043745297321473010, guid: 816ab51c668a0984090343bb717271c4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.82842
+      value: 5.43
       objectReference: {fileID: 0}
     - target: {fileID: 2043745297321473010, guid: 816ab51c668a0984090343bb717271c4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.3999996
+      value: 7.2800007
       objectReference: {fileID: 0}
     - target: {fileID: 7438085647819842305, guid: 816ab51c668a0984090343bb717271c4, type: 3}
       propertyPath: globalVolume
@@ -4304,7 +4310,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8706096939704765933, guid: 816ab51c668a0984090343bb717271c4, type: 3}
       propertyPath: field of view
-      value: 60
+      value: 45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
