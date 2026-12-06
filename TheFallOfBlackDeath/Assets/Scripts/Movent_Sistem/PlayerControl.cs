@@ -54,6 +54,7 @@ public class PlayerControl : MonoBehaviour
     Rigidbody playerRB;
     
     private PlayerInteraction playerInteraction;
+    private ExplorationShootAim shootAim;
     
     /// <summary>
     /// Initializes the component once the scene dependencies are ready.
@@ -62,6 +63,7 @@ public class PlayerControl : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         playerInteraction = GetComponent<PlayerInteraction>();
+        shootAim = GetComponent<ExplorationShootAim>();
         camara = GameObject.FindGameObjectWithTag("MainCamera");
         if (camara != null)
             cameraMain = camara.GetComponent<Camera_Main>();
@@ -131,8 +133,16 @@ public class PlayerControl : MonoBehaviour
             }
 
             float objetivoAngulo = Mathf.Atan2(direccion.x, direccion.z) * Mathf.Rad2Deg + camara.transform.eulerAngles.y;
-            float angulo = Mathf.SmoothDampAngle(transform.eulerAngles.y, objetivoAngulo, ref velocidadGiro, tiempoAlGirar);
-            transform.rotation = Quaternion.Euler(0, angulo, 0);
+
+            if (shootAim != null && shootAim.IsAiming && shootAim.HasTarget)
+            {
+                FaceWorldTarget(shootAim.CurrentTarget.position);
+            }
+            else
+            {
+                float angulo = Mathf.SmoothDampAngle(transform.eulerAngles.y, objetivoAngulo, ref velocidadGiro, tiempoAlGirar);
+                transform.rotation = Quaternion.Euler(0, angulo, 0);
+            }
 
             if (isWalking)
             {
@@ -154,6 +164,23 @@ public class PlayerControl : MonoBehaviour
                 if (GameManager.Instance != null)
                     GameManager.Instance.isWalking = false;
             }
+        }
+    }
+
+    /// <summary>
+    /// Rota suavemente al personaje en el eje Y hacia una posición del mundo.
+    /// </summary>
+    /// <param name="targetPosition">Posición objetivo en el mundo.</param>
+    public void FaceWorldTarget(Vector3 targetPosition)
+    {
+        Vector3 dir = targetPosition - transform.position;
+        dir.y = 0f;
+
+        if (dir.sqrMagnitude > 0.001f)
+        {
+            float targetAngle = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            float angulo = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetAngle, ref velocidadGiro, tiempoAlGirar);
+            transform.rotation = Quaternion.Euler(0, angulo, 0);
         }
     }
 

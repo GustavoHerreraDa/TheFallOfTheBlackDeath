@@ -13,6 +13,8 @@ public class Scene_Change : MonoBehaviour
     [SerializeField] private Volume postProcessVolume; 
     [SerializeField] private float glitchDuration = 0.2f;
 
+    private bool isTransitioning = false;
+
     private AnalogGlitchVolume analogGlitch;
     private DigitalGlitchVolume digitalGlitch;
 
@@ -45,30 +47,41 @@ public class Scene_Change : MonoBehaviour
     /// <param name="other">The other.</param>
     private void OnTriggerEnter(Collider other)
     {
+        var player = other.GetComponent<PlayerControl>();
+        TriggerBattle(player);
+    }
+
+    /// <summary>
+    /// Dispara la transición a combate con el jugador indicado.
+    /// </summary>
+    /// <param name="player">El componente PlayerControl del jugador.</param>
+    public void TriggerBattle(PlayerControl player)
+    {
+        if (isTransitioning || player == null)
+            return;
+
         EnemiesGroup enemiesGroup = GetEncounterGroup();
         if (enemiesGroup != null && enemiesGroup.IsStunned)
             return;
 
-        var player = other.GetComponent<PlayerControl>();
-        if (player)
+        isTransitioning = true;
+
+        if (GameManager.Instance != null)
         {
-            if (GameManager.Instance != null)
-            {
-                // Guardar escena ANTES de guardar posición para asegurar consistencia
-                GameManager.Instance.SaveCurrentExplorationScene(SceneManager.GetActiveScene().buildIndex);
+            // Guardar escena ANTES de guardar posición para asegurar consistencia
+            GameManager.Instance.SaveCurrentExplorationScene(SceneManager.GetActiveScene().buildIndex);
 
-                // Captura instantánea en el frame exacto del trigger (líder + party)
-                GameManager.Instance.SaveCurrentPosition(player.transform.position);
-            }
-
-            FollowPlayer enemyScript = GetComponent<FollowPlayer>();
-            if (enemyScript != null)
-            {
-                enemyScript.StopEnemyForTransition();
-            }
-            
-            StartCoroutine(DirectGlitchTransition());
+            // Captura instantánea en el frame exacto del trigger (líder + party)
+            GameManager.Instance.SaveCurrentPosition(player.transform.position);
         }
+
+        FollowPlayer enemyScript = GetComponent<FollowPlayer>();
+        if (enemyScript != null)
+        {
+            enemyScript.StopEnemyForTransition();
+        }
+
+        StartCoroutine(DirectGlitchTransition());
     }
 
     /// <summary>

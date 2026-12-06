@@ -128933,6 +128933,29 @@ MonoBehaviour:
   separacionLateralPies: 0.12
   duracionDesvanecimiento: 4
   tagCharco: BloodPuddle
+--- !u!114 &1830958814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184518343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f9a8a9c12c41138060690aaf140893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExplorationShootAim
+  detectionRadius: 12
+  detectionAngle: 60
+  enemyTag: Enemy
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 256
+  aimBoolParameter: IsAiming
+  shootTriggerParameter: Shoot
+  preBattleShootDelay: 0.4
+  targetIndicator: {fileID: 0}
+  indicatorHeightOffset: 1.2
 --- !u!1 &1830997621 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5740262844995116073, guid: b640a89114b88da428ebdb5ebf810e03, type: 3}
@@ -150726,6 +150749,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4279105048157832374, guid: bc1ca3fac72895c479ed08fbc5ad8489, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1830958813}
+    - targetCorrespondingSourceObject: {fileID: 4279105048157832374, guid: bc1ca3fac72895c479ed08fbc5ad8489, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1830958814}
   m_SourcePrefab: {fileID: 100100000, guid: bc1ca3fac72895c479ed08fbc5ad8489, type: 3}
 --- !u!1001 &4440578393345594165
 PrefabInstance:
