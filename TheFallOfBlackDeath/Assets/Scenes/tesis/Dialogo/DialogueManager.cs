@@ -82,6 +82,9 @@ public class DialogueManager : MonoBehaviour
     /// <param name="npc">The npc.</param>
     public void StartDialogue(Dialogue dialogue, GameObject npc = null)
     {
+        if (dialogue == null)
+            return;
+
         currentDialogue = dialogue;
         currentNPC = npc;
         currentLineIndex = 0;

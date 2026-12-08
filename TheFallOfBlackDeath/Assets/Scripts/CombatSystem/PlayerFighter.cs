@@ -318,8 +318,10 @@ public class PlayerFighter : Fighter
     /// <summary>
     /// Initializes the component once the scene dependencies are ready.
     /// </summary>
-    private void Start()
+    protected override void Start()
     {
+        base.Start();
+
         // Ensure saved data is applied after all initializations in the scene
         if (GameManager.Instance != null && hasSavedDataForThisFighter)
         {

@@ -89,7 +89,7 @@ public class DialogueUI : MonoBehaviour
         {
             dialogueText.text += text[i];
 
-            if (char.IsLetterOrDigit(text[i]) && voiceBip != null)
+            if (char.IsLetterOrDigit(text[i]) && voiceBip != null && audioSource != null)
             {
                 audioSource.pitch = 1f + Random.Range(-bipPitchVariation, bipPitchVariation);
                 audioSource.PlayOneShot(voiceBip);
@@ -163,34 +163,44 @@ public class DialogueUI : MonoBehaviour
         RefreshInvisibleRaycastBlockers();
 
         int buttonIndex = 0;
-        foreach (DialogueChoice choice in choices)
+        if (choices != null)
         {
-            if (!DialogueManager.Instance.IsChoiceVisible(choice, out bool hasCost))
-                continue;
-
-            Button btn = GetOrCreateButton(buttonIndex);
-            btn.gameObject.SetActive(true);
-            
-            var label = btn.GetComponentInChildren<TextMeshProUGUI>();
-
-            // Si no tiene el costo y se muestra como bloqueado, mostrar label de "falta ítem"
-            if (!hasCost)
+            foreach (DialogueChoice choice in choices)
             {
-                string missing = string.IsNullOrEmpty(choice.missingCostLabel)
-                    ? $"[Falta: {choice.costItemSO?.itemName ?? "ítem"} x{choice.costItemAmount}]"
-                    : choice.missingCostLabel;
-                label.text = $"{choice.playerText}\n<size=70%><color=#FF6B6B>{missing}</color></size>";
+                if (!DialogueManager.Instance.IsChoiceVisible(choice, out bool hasCost))
+                    continue;
 
-                btn.interactable = false;
-            }
-            else
-            {
-                label.text = choice.playerText;
-                btn.interactable = true;
-                ConfigureChoiceButton(btn, choice);
-            }
+                Button btn = GetOrCreateButton(buttonIndex);
+                btn.gameObject.SetActive(true);
+                
+                var label = btn.GetComponentInChildren<TextMeshProUGUI>();
 
-            buttonIndex++;
+                // Si no tiene el costo y se muestra como bloqueado, mostrar label de "falta ítem"
+                if (!hasCost)
+                {
+                    string missing = string.IsNullOrEmpty(choice.missingCostLabel)
+                        ? $"[Falta: {choice.costItemSO?.itemName ?? "ítem"} x{choice.costItemAmount}]"
+                        : choice.missingCostLabel;
+                    label.text = $"{choice.playerText}\n<size=70%><color=#FF6B6B>{missing}</color></size>";
+
+                    btn.interactable = false;
+                }
+                else
+                {
+                    label.text = choice.playerText;
+                    btn.interactable = true;
+                    ConfigureChoiceButton(btn, choice);
+                }
+
+                buttonIndex++;
+            }
+        }
+
+        if (buttonIndex == 0)
+        {
+            HideChoices();
+            DialogueManager.Instance.NextLine();
+            return;
         }
 
         if (buttonIndex > 0 && EventSystem.current != null)

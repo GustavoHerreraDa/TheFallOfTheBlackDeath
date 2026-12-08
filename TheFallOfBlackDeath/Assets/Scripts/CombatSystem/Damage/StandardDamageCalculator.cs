@@ -134,7 +134,12 @@ public class StandardDamageCalculator : IDamageCalculator
         float receiverDefense = Mathf.Max(1f, receiverStats.deffense);
         float rawDamage = (((2 * emitterStats.level) / 5f) + 2f) * context.amount * (emitterStats.attack / receiverDefense);
 
-        return (rawDamage / 50f) + 2f;
+        float scaled = rawDamage / 50f;
+        if (rawDamage < 0f)
+            return scaled - 2f;
+        if (rawDamage > 0f)
+            return scaled + 2f;
+        return 0f;
     }
 
     private float CalculateCriticalChance(DamageCalculationContext context)

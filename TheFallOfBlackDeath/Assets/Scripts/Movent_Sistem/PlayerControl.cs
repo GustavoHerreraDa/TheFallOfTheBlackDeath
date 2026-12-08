@@ -83,11 +83,12 @@ public class PlayerControl : MonoBehaviour
     private void Update()
     {
         bool isInspectingCharacter = cameraMain != null && cameraMain.IsInspectingCharacter;
+        bool isAiming = shootAim != null && shootAim.IsAiming;
         
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
         Vector3 direccion = new Vector3(horizontal, 0, vertical).normalized;
-        isWalking = !isInspectingCharacter && direccion.magnitude >= 0.1f;
+        isWalking = !isInspectingCharacter && !isAiming && direccion.magnitude >= 0.1f;
         
         if (GameManager.Instance != null)
             GameManager.Instance.canGetEncounter = isWalking;
@@ -99,7 +100,7 @@ public class PlayerControl : MonoBehaviour
             velocity.y = -2f;
         }
 
-        if (Input.GetButtonDown("Jump") && tocaPiso)
+        if (Input.GetButtonDown("Jump") && tocaPiso && !isAiming)
         {
             velocity.y = Mathf.Sqrt(alturaDeSalto * -2 * gravedad);
         }
@@ -124,7 +125,6 @@ public class PlayerControl : MonoBehaviour
 
             if (isInspectingCharacter)
             {
-                // Ahora evalúa el Idle correcto basado en las piernas rotas
                 SetMovementAnimation(GetIdleAnimValueForLegState(brokenLegs));
                 if (GameManager.Instance != null)
                     GameManager.Instance.isWalking = false;
@@ -132,17 +132,27 @@ public class PlayerControl : MonoBehaviour
                 return;
             }
 
-            float objetivoAngulo = Mathf.Atan2(direccion.x, direccion.z) * Mathf.Rad2Deg + camara.transform.eulerAngles.y;
+            if (isAiming)
+            {
+                SetMovementAnimation(GetIdleAnimValueForLegState(brokenLegs));
+                if (GameManager.Instance != null)
+                    GameManager.Instance.isWalking = false;
 
-            if (shootAim != null && shootAim.IsAiming && shootAim.HasTarget)
-            {
-                FaceWorldTarget(shootAim.CurrentTarget.position);
+                if (shootAim.HasTarget)
+                {
+                    FaceWorldTarget(shootAim.CurrentTarget.position);
+                }
+                else if (camara != null)
+                {
+                    FaceWorldTarget(transform.position + camara.transform.forward);
+                }
+
+                return;
             }
-            else
-            {
-                float angulo = Mathf.SmoothDampAngle(transform.eulerAngles.y, objetivoAngulo, ref velocidadGiro, tiempoAlGirar);
-                transform.rotation = Quaternion.Euler(0, angulo, 0);
-            }
+
+            float objetivoAngulo = Mathf.Atan2(direccion.x, direccion.z) * Mathf.Rad2Deg + camara.transform.eulerAngles.y;
+            float angulo = Mathf.SmoothDampAngle(transform.eulerAngles.y, objetivoAngulo, ref velocidadGiro, tiempoAlGirar);
+            transform.rotation = Quaternion.Euler(0, angulo, 0);
 
             if (isWalking)
             {
@@ -159,7 +169,6 @@ public class PlayerControl : MonoBehaviour
             }
             else
             {
-                // Ahora evalúa el Idle correcto basado en las piernas rotas
                 SetMovementAnimation(GetIdleAnimValueForLegState(brokenLegs));
                 if (GameManager.Instance != null)
                     GameManager.Instance.isWalking = false;
